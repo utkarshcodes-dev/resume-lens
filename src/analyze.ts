@@ -128,8 +128,8 @@ export function overall(scores: Record<string, number>, semantic?: number) {
   return semantic * 0.3 + scores.skills * 0.3 + scores.keywords * 0.15 + scores.impact * 0.15 + scores.structure * 0.1
 }
 
-/** MiniLM cosine similarities sit roughly in 0.1–0.8 for related text; map that onto 0–1 for display. */
-export const calibrate = (cos: number) => Math.max(0, Math.min(1, (cos - 0.15) / 0.55))
+/** MiniLM cosine similarities sit roughly in 0.2–0.8 for related sentences; map that onto 0–1 for display. */
+export const calibrate = (cos: number) => Math.max(0, Math.min(1, (cos - 0.2) / 0.6))
 export const dot = (a: number[], b: number[]) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s }
 
 /** fallback evidence mapping without the model: Jaccard overlap on stemmed words */

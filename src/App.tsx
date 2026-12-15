@@ -110,12 +110,14 @@ export default function App() {
         setAi(s => ({ ...s, status: 'ready', progress: 1 }))
         const [rv, jv, ...rest] = r.vectors
         const reqV = rest.slice(0, a.requirements.length), senV = rest.slice(a.requirements.length)
-        semantic = calibrate(dot(rv, jv))
         evidence = a.requirements.map((req, i) => {
           let best = -1, bi = 0
           senV.forEach((v, j) => { const s = dot(reqV[i], v); if (s > best) { best = s; bi = j } })
           return { req, text: sentences[bi] ?? '', score: calibrate(best) }
         })
+        // Whole-document cosine saturates for any two related texts, so "semantic fit" is how well,
+        // on average, each requirement is covered by its closest resume line.
+        semantic = evidence.length ? evidence.reduce((t, e) => t + e.score, 0) / evidence.length : calibrate(dot(rv, jv))
         mode = 'ai'
       } catch (e) {
         setAi(s => ({ ...s, status: 'error', error: String((e as Error)?.message ?? e) }))
